@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import joblib
 import lightgbm as lgb
 import mlflow
@@ -42,6 +44,23 @@ def main():
         mlflow.log_metric("improvement_pct", improvement)
 
     joblib.dump(model, "model.joblib")
+       
+    Path("reports").mkdir(exist_ok=True)
+    zone_names = pd.read_csv("data/taxi_zone_lookup.csv")[["LocationID", "Zone"]]
+    out = test[["zone", "hour_ts", "demand"]].copy()
+    out["predicted"] = preds
+    out["baseline"] = test["lag_168"].values
+    top_zones = out.groupby("zone")["demand"].sum().nlargest(10).index
+    out = out[out["zone"].isin(top_zones)].merge(
+        zone_names, left_on="zone", right_on="LocationID"
+    ).drop(columns="LocationID")
+    out.to_csv("reports/test_predictions.csv", index=False)
+    with open("reports/metrics.json", "w") as f:
+        json.dump(
+            {"baseline_mae": baseline_mae, "mae": mae, "improvement_pct": improvement}, f
+        )
+
+
 
     print(f"Train rows: {len(train):,} | Test rows: {len(test):,}")
     print(f"Baseline MAE (same hour last week): {baseline_mae:.2f}")
