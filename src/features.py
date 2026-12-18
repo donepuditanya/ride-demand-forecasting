@@ -30,7 +30,7 @@ def build_features(demand):
     """Add time and lag features. Lags look only at the past (no leakage)."""
     d = demand.sort_values(["zone", "hour_ts"]).copy()
     d["hour"] = d["hour_ts"].dt.hour
-    d["dow"] = d["hour_ts"].dt.dayofweek
+    d["dow"] = d["hour_ts"].dt.day_of_week
     d["is_weekend"] = (d["dow"] >= 5).astype(int)
 
     g = d.groupby("zone")["demand"]

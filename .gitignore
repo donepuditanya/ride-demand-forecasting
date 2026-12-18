@@ -224,5 +224,7 @@ __marimo__/
 data/
 mlruns/
 *.joblib
+!model.joblib
 .venv/
 mlflow.db
+.pytest_cache/
