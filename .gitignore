@@ -228,3 +228,4 @@ mlruns/
 .venv/
 mlflow.db
 .pytest_cache/
+mlartifacts/
